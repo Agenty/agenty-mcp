@@ -1,259 +1,427 @@
-[Agenty AI](https://agenty.com/) exposes a Model Context Protocol (MCP) server that gives AI assistants like Claude, Cursor, and any MCP-compatible client direct access to browser automation tools. You can capture screenshots, generate PDFs, scrape web pages, extract structured data, convert pages to Markdown and more using LLM models
+# Agenty MCP Server: Web Scraping, Crawling and Change Detection for AI Agents
 
-![Agenty Logo](https://agenty.com/og.png)
+<p align="center">
+  <a href="https://agenty.com/"><img src="https://agenty.com/og.png" alt="Agenty MCP server for web scraping, crawling and website change detection" width="640"></a>
+</p>
 
-In this article, I will covers how to connect to the [Agenty's MCP server](https://agenty.com/docs/mcp-server-web-scraping-automation-with-ai/536) and how to use each available tool.
+<p align="center">
+  <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
+  <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-Remote%20Server-blue" alt="MCP remote server"></a>
+  <img src="https://img.shields.io/badge/Auth-OAuth%202.1-green" alt="OAuth 2.1">
+  <img src="https://img.shields.io/badge/Transport-Streamable%20HTTP-purple" alt="Streamable HTTP">
+  <a href="https://agenty.com/docs/mcp-server-web-scraping-automation-with-ai/536"><img src="https://img.shields.io/badge/Docs-agenty.com-orange" alt="Documentation"></a>
+</p>
 
-## Prerequisites
+The **Agenty MCP server** is a hosted [Model Context Protocol](https://modelcontextprotocol.io) server that gives Claude, ChatGPT, Cursor, VS Code, Windsurf and any other MCP client access to the [Agenty](https://agenty.com/) web data platform. Your AI assistant can:
 
-Before connecting, you will need:
+- **[Scrape](https://agenty.com/products/scraping-agent)** any web page in a real browser, with JavaScript rendering, proxies and CSS/XPath extraction.
+- **[Crawl](https://agenty.com/products/crawling-agent)** whole websites by following links and sitemaps, and extract the same fields from every page.
+- **[Monitor](https://agenty.com/products/change-detection-agent)** pages for changes and get an email or webhook alert when something you care about changes.
+- **Convert** pages to Markdown, take screenshots, generate PDFs, find emails, trace redirects and read sitemaps.
+- **Find [ready-made datasets](https://agenty.com/marketplace)**, such as the store locations of thousands of brands, without scraping at all.
 
-- An Agenty AI account and API key
-- An MCP-compatible client such as Claude Desktop, Cursor, Windsurf, or any tool that supports the Model Context Protocol
-- Node.js 18 or later if you are using the CLI or a local configuration file
+Sign-in uses **OAuth**, so there is no API key to copy. Add one URL to your client and log in with your Agenty account. See the [Agenty MCP server page](https://agenty.com/mcp) for an overview.
 
+```
+https://api.agenty.ai/mcp
+```
 
-## How to Connect
+## Table of Contents
 
-Add the following configuration to your MCP client. For Claude Desktop, this goes in `claude_desktop_config.json`. For Cursor, it goes in your `.cursor/mcp.json` file.
+- [Quick Start](#quick-start)
+- [Available Tools](#available-tools)
+- [Setup by Client](#setup-by-client)
+- [Example Prompts](#example-prompts)
+- [Products](#products)
+- [Solutions](#solutions)
+- [Common Browser Options](#common-browser-options)
+- [Authentication with an API Key (Alternative)](#authentication-with-an-api-key-alternative)
+- [Troubleshooting](#troubleshooting)
+- [FAQ](#faq)
+- [Agent Skills](#agent-skills)
+- [Resources](#resources)
+
+## Quick Start
+
+1. **[Create a free account](https://cloud.agenty.com/signup)** on Agenty.
+2. **Add the server** to your MCP client with the URL `https://api.agenty.ai/mcp`. For example, in Claude Code:
+
+   ```bash
+   claude mcp add --transport http agenty https://api.agenty.ai/mcp
+   ```
+
+3. **Sign in.** Your client opens the Agenty login page the first time a tool is used. Approve access and you are done.
+4. **Ask in plain English:**
+
+   > "Convert https://scrapingsandbox.com/product/1 to Markdown and summarize it."
+   >
+   > "Crawl https://scrapingsandbox.com and extract the title and price of every product."
+   >
+   > "Watch the price on https://scrapingsandbox.com/product/1 and email me when it changes."
+
+The examples in this README use [Scraping Sandbox](https://scrapingsandbox.com/), a free practice site by Agenty with 500 sample products, pagination, infinite scroll and a data table.
+
+## Available Tools
+
+The server exposes 25 tools in four groups.
+
+### Page tools (instant, one URL at a time)
+
+| Tool | What it does |
+|---|---|
+| `scrape_page` | Load a URL in a real browser and return the rendered HTML, or only the fields you name with CSS selectors. Supports residential proxies (with country), cookies and wait conditions. |
+| `extract_data` | Extract structured data (prices, titles, tables, lists) from one page with CSS selectors or XPath. |
+| `get_page_markdown` | Convert a page to clean, LLM-ready Markdown without navigation, ads and boilerplate. Best for reading, summarizing and RAG. |
+| `get_page_html` | Return the full rendered DOM after JavaScript runs. Useful for single-page apps. |
+| `extract_links` | List every hyperlink on a rendered page, for crawling and link audits. |
+| `get_sitemap_urls` | Discover and parse `sitemap.xml`, sitemap indexes and sub-sitemaps, with exclusion patterns. |
+| `capture_screenshot` | Take a full-page or clipped PNG/JPEG screenshot with any viewport or device, and get a hosted image URL. |
+| `generate_pdf` | Render a page to PDF (A4, Letter and more) with margins, headers, footers and landscape mode. |
+| `find_emails` | Find visible and obfuscated email addresses on up to 10 pages at once. |
+| `trace_redirects` | Follow every HTTP redirect and return the full chain with status codes. |
+| `get_accessibility_snapshot` | Return the accessibility tree of a page: buttons, links, inputs and headings. |
+
+### Agents (reusable, scheduled, run in the cloud)
+
+| Tool | What it does |
+|---|---|
+| `create_scraping_agent` | Create a [web scraping agent](https://agenty.com/products/scraping-agent) that extracts fields from a page, a list of up to 50,000 URLs, and paginated results (click, scroll or load more). |
+| `create_crawling_agent` | Create a [web crawling agent](https://agenty.com/products/crawling-agent) that starts at a URL, follows internal links and sitemaps up to a depth and page limit, and extracts fields from every matching page. |
+| `create_change_detection_agent` | Create a [website change detection agent](https://agenty.com/products/change-detection-agent) that watches part of a page on a schedule and alerts by email or webhook. An optional plain-English `goal` turns on an AI judge that ignores noise and summarizes each change. |
+| `list_agents` | List the agents in your account, with search by name. |
+| `get_agent` | Get an agent's full configuration, fields and schedule. |
+| `schedule_agent` | Set, replace or pause an agent's schedule with a cron expression (UTC). |
+
+### Jobs (runs of an agent)
+
+| Tool | What it does |
+|---|---|
+| `start_job` | Run an agent in the cloud and return the job id. |
+| `get_job` | Check a job's status and progress. |
+| `get_job_result` | Read the scraped rows of a job as JSON, with paging. |
+| `list_jobs` | List recent jobs with status, pages processed and run time. |
+| `stop_job` | Stop a running job. Data already collected is kept. |
+
+### Datasets (ready-made data, no scraping needed)
+
+| Tool | What it does |
+|---|---|
+| `find_locations` | Find all [POI and location data](https://agenty.com/solutions/poi-data): store, restaurant, hotel, bank or other locations of a brand, with counts by state and city, sample rows (address, coordinates, phone, hours) and a download link. |
+| `search_datasets` | Search the [Agenty data marketplace](https://agenty.com/marketplace) for datasets of companies, startups, investors, jobs, software and brand locations. |
+| `get_dataset` | Get a dataset's description, record count, price, sample rows and counts by state and city. |
+
+> Page tools return results immediately. Agents run in the cloud and use page credits from your [plan](https://agenty.com/pricing) when a job runs. Creating an agent does not start a job unless you ask it to.
+
+## Setup by Client
+
+All clients use the same URL: `https://api.agenty.ai/mcp`. Clients that support OAuth open a sign-in window the first time you connect.
+
+### Claude (claude.ai and Claude Desktop)
+
+1. Open **Settings > Connectors** and select **Add custom connector**.
+2. Name it `Agenty` and paste `https://api.agenty.ai/mcp` as the URL.
+3. Select **Connect** and sign in with your Agenty account.
+
+The connector is available in Claude on the web, Claude Desktop and the Claude mobile apps.
+
+### Claude Code
+
+```bash
+claude mcp add --transport http agenty https://api.agenty.ai/mcp
+```
+
+Then run `/mcp` inside Claude Code and choose **Authenticate** for `agenty`. To share the server with your team, commit a `.mcp.json` file to your project:
 
 ```json
 {
   "mcpServers": {
     "agenty": {
+      "type": "http",
+      "url": "https://api.agenty.ai/mcp"
+    }
+  }
+}
+```
+
+### Cursor
+
+Add to `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (project):
+
+```json
+{
+  "mcpServers": {
+    "agenty": {
+      "url": "https://api.agenty.ai/mcp"
+    }
+  }
+}
+```
+
+Open **Settings > MCP** and select **Login** next to `agenty`.
+
+### VS Code (GitHub Copilot)
+
+Add to `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "agenty": {
+      "type": "http",
+      "url": "https://api.agenty.ai/mcp"
+    }
+  }
+}
+```
+
+Select **Start** above the server entry and sign in when prompted.
+
+### Windsurf
+
+Add to `~/.codeium/windsurf/mcp_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "agenty": {
+      "serverUrl": "https://api.agenty.ai/mcp"
+    }
+  }
+}
+```
+
+### ChatGPT
+
+In **Settings > Apps & Connectors**, enable developer mode, select **Create**, and enter `https://api.agenty.ai/mcp` with OAuth authentication.
+
+### OpenAI Codex CLI
+
+Add to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.agenty]
+url = "https://api.agenty.ai/mcp"
+```
+
+Then run `codex mcp login agenty`.
+
+### Gemini CLI
+
+Add to `~/.gemini/settings.json`:
+
+```json
+{
+  "mcpServers": {
+    "agenty": {
+      "httpUrl": "https://api.agenty.ai/mcp"
+    }
+  }
+}
+```
+
+Then run `/mcp auth agenty`.
+
+### Clients without remote MCP support
+
+Use [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) as a local bridge. It handles the OAuth login in your browser (requires Node.js 18 or later):
+
+```json
+{
+  "mcpServers": {
+    "agenty": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://api.agenty.ai/mcp"]
+    }
+  }
+}
+```
+
+## Example Prompts
+
+### Web scraping
+
+- "Scrape the title, price, rating and stock status from https://scrapingsandbox.com/product/1."
+- "Get the Markdown of https://scrapingsandbox.com/product/1 and give me the key points."
+- "Scrape https://scrapingsandbox.com through a US residential proxy and return the name and price of every product on the page."
+- "Extract the table on https://scrapingsandbox.com/data-table as JSON."
+- "Create a scraping agent for https://scrapingsandbox.com/infinite-scroll that scrolls to load more products and extracts title and price."
+- "Create a scraping agent for https://scrapingsandbox.com/product/1 to https://scrapingsandbox.com/product/200 that extracts title, price and stock status, and run it."
+
+### Web crawling
+
+- "Crawl https://scrapingsandbox.com up to 500 pages and extract the title, vendor, price and SKU of every product."
+- "Create a crawling agent for https://scrapingsandbox.com that only extracts pages under `/product/`, then schedule it every Monday at 6 AM UTC."
+- "Get all URLs from the sitemap of https://scrapingsandbox.com, excluding `/rate-limit`."
+
+### Change detection and website monitoring
+
+See [competitor price monitoring](https://agenty.com/solutions/competitor-price-monitoring) and [MAP compliance monitoring](https://agenty.com/solutions/map-monitoring) for common setups.
+
+- "Monitor the price on https://scrapingsandbox.com/product/1 and email me when it drops."
+- "Watch https://scrapingsandbox.com and alert my webhook when a new product is listed."
+- "Track the stock status of https://scrapingsandbox.com/product/42 every day and summarize any meaningful change."
+
+### Datasets and locations
+
+- "How many Starbucks locations are there in Texas?"
+- "Find all Culver's restaurant locations in the US."
+- "Search for a dataset of SaaS companies in the UK."
+
+### Multi-step workflows
+
+- "Get the sitemap of https://scrapingsandbox.com, convert each page to Markdown and summarize it."
+- "Find all product links on https://scrapingsandbox.com, then extract the title and price from the first 10 product pages."
+- "Extract all links from https://scrapingsandbox.com and trace the redirects for any that do not return 200."
+- "Take a desktop and an iPhone 14 screenshot of https://scrapingsandbox.com and compare them."
+- "Generate an A4 PDF of https://scrapingsandbox.com/product/1."
+- "List my agents, start the one named 'Competitor prices', and show me the results when it finishes."
+
+## Products
+
+The MCP server is a front door to the Agenty platform. Each agent you create appears in your [Agenty dashboard](https://cloud.agenty.com/login), where you can edit it, see job history and download results as CSV, JSON or Excel.
+
+| Product | Use it for | MCP tools |
+|---|---|---|
+| **[Web Scraping](https://agenty.com/products/scraping-agent)** | Extracting fields from known pages or a list of URLs, with pagination | `scrape_page`, `extract_data`, `create_scraping_agent` |
+| **[Web Crawling](https://agenty.com/products/crawling-agent)** | Discovering and extracting data from a whole website | `extract_links`, `get_sitemap_urls`, `create_crawling_agent` |
+| **[Change Detection](https://agenty.com/products/change-detection-agent)** | Price tracking, competitor monitoring, compliance and content alerts | `create_change_detection_agent`, `schedule_agent` |
+| **[Browser Tools](https://agenty.com/tools)** | Markdown, screenshots, PDFs, emails, redirects, accessibility trees | `get_page_markdown`, `capture_screenshot`, `generate_pdf`, `find_emails`, `trace_redirects`, `get_accessibility_snapshot` |
+| **[Data Marketplace](https://agenty.com/marketplace)** | Ready-made datasets of brand locations, companies, startups and jobs | `find_locations`, `search_datasets`, `get_dataset` |
+
+Agenty also has a [Chrome extension](https://agenty.com/extension) for building scrapers point-and-click, and a [REST API](https://agenty.com/docs/api) for calling the same tools from code. See [all products](https://agenty.com/products).
+
+## Solutions
+
+Common ways teams use the Agenty MCP server. See [all solutions](https://agenty.com/solutions).
+
+| Solution | How the MCP server helps |
+|---|---|
+| [Competitor price monitoring](https://agenty.com/solutions/competitor-price-monitoring) | Scrape competitor catalogs on a schedule and get alerts when prices change. |
+| [MAP compliance monitoring](https://agenty.com/solutions/map-monitoring) | Watch reseller prices and flag listings below the minimum advertised price. |
+| [POI and location data](https://agenty.com/solutions/poi-data) | Get store and restaurant locations of brands with `find_locations`. |
+| [Data for AI and machine learning](https://agenty.com/solutions/training-data-for-ai-machine-learning) | Crawl sites and convert pages to Markdown for training data and RAG. |
+| [Lead generation](https://agenty.com/solutions/leads-generation) | Collect company details and email addresses from websites. |
+| [Product feed automation](https://agenty.com/solutions/product-feed-automation) | Turn product pages into structured feeds with scraping agents. |
+| [Display ad monitoring](https://agenty.com/solutions/display-ad-monitoring) | Capture screenshots of pages and track ad placements. |
+| [Search automation](https://agenty.com/solutions/search-automation) | Run searches and extract the results at scale. |
+| [Technology detection](https://agenty.com/solutions/technology-detection) | Read page HTML to find the technologies a website uses. |
+
+## Common Browser Options
+
+The page tools (`scrape_page`, `extract_data`, `get_page_markdown`, `get_page_html`, `extract_links`, `capture_screenshot`, `generate_pdf`, `trace_redirects`) share these options. Your AI assistant fills them in from your prompt, so you rarely need to name them.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `url` | string | Page to load. Required unless `html` is given. |
+| `html` | string | Raw HTML to render instead of a URL. |
+| `waitFor` | string or number | Wait for a CSS selector or a number of milliseconds. |
+| `render` | boolean | Render JavaScript in a real browser (default). Set `false` for a faster static fetch. Scrape and extract only. |
+| `proxy` | boolean or string | Use a residential proxy. Pass `true` or a 2-letter country code. Scrape and extract only. |
+| `viewport` | object | `width`, `height`, `deviceScaleFactor`, `isMobile`, `hasTouch`, `isLandscape`. |
+| `device` | string | Emulate a device such as `iPhone 14`. |
+| `userAgent` | string | Override the user agent. |
+| `cookies` | array | Cookies to set before the page loads. |
+| `setExtraHTTPHeaders` | object | Extra request headers. |
+| `authenticate` | object | HTTP basic auth `username` and `password`. |
+| `blockAds` / `blockTrackers` | boolean | Block ads and tracking scripts. |
+| `rejectRequestPattern` / `rejectResourceTypes` | array | Block requests by URL pattern or resource type. |
+| `requestInterceptors` | array | Return a custom response for matching requests. |
+| `goToOptions` | object | Navigation `timeout` (100 to 60000 ms) and `waitUntil` (`load`, `domcontentloaded`, `networkidle0`, `networkidle2`). |
+
+Screenshot options include `options.fullPage`, `options.type` (`png` or `jpeg`), `options.quality`, `options.clip`, `options.omitBackground` and `manipulate` (resize, rotate, flip). PDF options include `options.format`, `options.landscape`, `options.margin`, `options.printBackground`, header and footer templates, `options.pageRanges`, `options.scale` and `emulateMedia`. Through MCP, screenshots and PDFs are returned as hosted URLs.
+
+## Authentication with an API Key (Alternative)
+
+OAuth is the recommended way to connect. If your client cannot complete an OAuth flow, such as a headless server, a CI job or a custom agent, you can use an API key instead. Find your key in **Agenty > Settings > API Key**. To see or revoke apps connected with OAuth, open [connected apps](https://cloud.agenty.com/settings/developers).
+
+Pass the key as a Bearer token:
+
+```json
+{
+  "mcpServers": {
+    "agenty": {
+      "type": "http",
       "url": "https://api.agenty.ai/mcp",
       "headers": {
-        "Authorization": "Bearer YOUR_API_KEY"
+        "Authorization": "Bearer ${AGENTY_API_KEY}"
       }
     }
   }
 }
 ```
 
-Replace `YOUR_API_KEY` with the key from your Agenty AI > Settings > API Key. Once added, restart your client and the Agenty tools will appear in the tool list.
+In Claude Code:
 
-![Agenty API Key|690x311](https://docs.agenty.com/uploads/default/optimized/2X/e/eb8c4c834bc4f59b8288909af4f7f1b1f9124f8c_2_690x311.png)
+```bash
+claude mcp add --transport http agenty https://api.agenty.ai/mcp --header "Authorization: Bearer $AGENTY_API_KEY"
+```
 
-For clients that support OAuth or token-based login, you can authenticate directly through the Agenty AI sign-in flow without manually pasting a key.
+Keep the key in an environment variable instead of committing it to a config file.
 
+## Troubleshooting
 
-## Available Tools
+**The sign-in window does not open.** Make sure your client supports remote MCP servers with OAuth. If it does not, use the [`mcp-remote` bridge](#clients-without-remote-mcp-support) or an [API key](#authentication-with-an-api-key-alternative).
 
-The Agenty MCP server provides eleven tools covering the most common browser automation needs. Each tool accepts a URL or raw HTML as input along with optional parameters for controlling the browser behavior.
+**Tools do not appear.** Restart the client after editing its config file, and check that the URL is exactly `https://api.agenty.ai/mcp`. In Claude Code, run `/mcp` to see the connection status.
 
-![Available Tools in Agenty MCP|690x433](https://docs.agenty.com/uploads/default/optimized/2X/a/a0d2ad94a743d66817a94992ae01faa9b19f277d_2_690x433.png)
+**401 Unauthorized.** Your session expired or the API key is wrong. Sign in again from your client's MCP settings, or check the key in Agenty.
 
-### Markdown MCP
+**429 Too Many Requests or out of credits.** You have reached your plan's limit. Check usage in your Agenty account or upgrade your plan.
 
-The [markdown tool](https://agenty.com/tools/markdown) loads a page, strips navigation, footers, scripts, ads, and other boilerplate, and converts the remaining readable content to clean Markdown. It can resolve relative links to absolute URLs and remove data images.
+**A page returns empty or partial content.** Ask the assistant to wait for a selector (`waitFor`), use `networkidle2`, or route through a proxy. Use `blockAds` and `blockTrackers` to speed up heavy pages.
 
-This is particularly useful for feeding web content into LLMs, building RAG pipelines, or saving readable versions of articles.
+## FAQ
 
-Example prompt:
+**What is the Agenty MCP server?**
+A hosted Model Context Protocol server that lets AI assistants scrape web pages, crawl websites, monitor pages for changes and query ready-made datasets through the Agenty platform.
 
-"Convert https://en.wikipedia.org/wiki/Web_scraping to Markdown"
+**Do I need to install anything?**
+No. It is a remote server. You add a URL to your MCP client and sign in. Nothing runs on your machine unless you use the optional `mcp-remote` bridge.
 
-"Get the Markdown content of this blog post: https://example.com/article"
+**Is it free?**
+Agenty has a free plan. See [pricing](https://agenty.com/pricing) for paid plans. Page tools and agent jobs use credits from your plan. Change detection agents on the free plan run once a day.
 
-![Website scraping preview using Claude desktop|690x457](https://docs.agenty.com/uploads/default/optimized/2X/2/2365d34f7cb879791f9054ea44ed4172105af46b_2_690x457.png)
+**Does it render JavaScript?**
+Yes. Every page tool runs in a real Chromium browser by default, so single-page apps and dynamic content work.
 
-### Screenshot MCP
+**What is the difference between `scrape_page` and `create_scraping_agent`?**
+`scrape_page` runs once and returns the result to your assistant. `create_scraping_agent` saves a reusable agent in your account that can run on many URLs, follow pagination and run on a schedule.
 
-The [screenshot tool](https://agenty.com/tools/screenshot) launches a real browser, loads the page, and captures it as a PNG or JPEG image. It supports full-page screenshots, clipped regions, custom viewports, device emulation, and image manipulation like resize and rotate.
+**How does change detection avoid false alerts?**
+Give the agent a plain-English `goal`, such as "Alert when the Pro plan price changes". An AI judge then ignores noise like timestamps, counters and ads, and writes a one-line summary of each real change. A cooldown groups frequent changes into one digest.
 
-This is useful when you want a visual snapshot of a page, need to document a UI, or want to verify how a site looks at a specific screen size.
+**Can I switch from Firecrawl, Browserless or Cloudflare Browser Rendering?**
+Yes. The Agenty request schema is compatible with these services. For the REST API, change the base URL and key. For MCP, point your client at `https://api.agenty.ai/mcp`. See [Agenty alternatives](https://agenty.com/alternatives) for comparisons.
 
-Example prompt:
-
-"Take a full-page screenshot of https://example.com and return it as a PNG"
-
-"Capture a mobile screenshot of https://agenty.ai using an iPhone 14 viewport"
-
-
-### Web Scraping MCP
-
-The [web scrape tool](https://agenty.com/tools/scrape) loads a URL in a real browser with full JavaScript execution and returns the rendered HTML. Unlike simple HTTP requests, it waits for dynamic content to load, making it reliable for single-page applications and JavaScript-heavy pages.
-
-Use this when you need the raw HTML of a page exactly as a user would see it after all scripts have run.
-
-Example prompt:
-
-"Scrape the HTML of https://news.ycombinator.com and return the full rendered content"
-
-"Scrape this page and wait 3 seconds for dynamic content to load: https://example.com/dashboard"
-
-
-### Web Crawling MCP
-
-The [links crawling tool](https://agenty.com/tools/links) renders a page and extracts every hyperlink found in the DOM. It returns a flat list of all anchor hrefs, which you can use to build a crawl queue, audit internal linking, or discover content.
-
-Example prompt:
-
-"Find all links on https://agenty.ai"
-
-"Extract every link from https://example.com/blog and give me a list of article URLs"
-
-### PDF MCP
-
-The [PDF tool renders a page](https://agenty.com/tools/pdf) in a real browser and exports it as a PDF. You can set the page format (A4, Letter, etc.), enable landscape mode, set margins, show or hide backgrounds, and provide custom headers and footers.
-
-Example prompt:
-
-"Generate a PDF of https://agenty.ai in A4 format with print backgrounds enabled"
-
-"Create a landscape PDF of https://example.com/report"
-
-
-### Data Extraction MCP
-
-The [extract tool renders a page](https://agenty.com/tools/extract) and extracts structured data using CSS selectors or XPath. It is suited for pulling specific fields like product prices, review counts, job titles, or any repeating element from a rendered page.
-
-Example prompt:
-
-"Extract the product names and prices from https://example.com/products"
-
-"Get all the headlines from https://news.ycombinator.com"
-
-
-### Sitemap MCP
-
-The [sitemap crawler tool](https://agenty.com/tools/sitemap-crawler) reads a website's sitemap.xml, follows sitemap index files, and returns a complete list of all discovered URLs. It supports exclusion patterns to filter out certain paths.
-
-Use this to quickly understand the full structure of a website or to build a crawl list for a large site.
-
-Example prompt:
-
-"Find all URLs in the sitemap for https://agenty.ai"
-
-"Get the sitemap for https://example.com and exclude any URLs containing /blog/"
-
-
-### Redirect Tracing MCP
-
-The [redirects capture tool](https://agenty.com/tools/redirects) follows all HTTP redirects for a given URL and returns the full chain including each intermediate URL, status code, and final destination.
-
-This is helpful for debugging broken links, verifying canonical URLs, and auditing affiliate or shortened links.
-
-Example prompt:
-
-"Trace all redirects for https://bit.ly/some-link"
-
-"Show me the redirect chain for https://example.com/old-page"
-
-
-### Email Scraper MCP
-
-The [emails scraper tool](https://agenty.com/tools/email-scraper) loads one or more URLs (up to ten at a time) and extracts all email addresses found on the rendered page. It handles obfuscated addresses and dynamically loaded contact sections.
-
-Example prompt:
-
-"Find all email addresses on https://example.com/contact"
-
-"Scrape emails from these three pages: https://site1.com, https://site2.com, https://site3.com"
-
-
-### Content MCP
-
-The content tool [returns the complete rendered HTML](https://agenty.com/tools/content) of a page after JavaScript execution. It is similar to scrape but optimized for use cases where you need the final DOM state rather than a scrape pipeline.
-
-Example prompt:
-
-"Get the rendered HTML content of https://example.com/app"
-
-
-### Snapshot MCP
-
-The snapshot tool captures the accessibility tree of a page — a structured list of all interactive and readable elements including buttons, links, inputs, and headings. This is designed for AI agents that need to navigate or reason about a page without processing raw HTML.
-
-Example prompt:
-
-"Take an accessibility snapshot of https://example.com so I can understand the page structure"
-
-
-## Example Prompts
-
-Here are a few multi-step examples that combine tools:
-
-Audit a website's content:
-"Get the sitemap for https://example.com, then convert the top 5 pages to Markdown and summarize each one"
-
-Generate a visual report:
-"Take a screenshot of https://agenty.ai on mobile and desktop viewports and show me both"
-
-Build a contact list:
-"Find all links on https://example.com/team, then scrape email addresses from each team member page"
-
-Verify link health:
-"Extract all links from https://example.com/blog and trace the redirect chain for any that don't return 200"
-
-Archive a page:
-"Convert https://example.com/article to Markdown and generate a PDF version, both with absolute links"
-
-
-## Supported Parameters
-
-All navigation-based tools (screenshot, pdf, scrape, content, markdown, links, extract, redirects) share a common set of browser configuration options:
-
-| Parameter | Type | Description |
-|---|---|---|
-| `url` | string | The page URL to load. Required if `html` is not provided. |
-| `html` | string | Raw HTML string to render instead of loading a URL. |
-| `waitFor` | string or number | Wait for a CSS selector, a number of milliseconds, or a network event before capturing. |
-| `viewport` | object | Set `width`, `height`, `deviceScaleFactor`, `isMobile`, `hasTouch`, and `isLandscape`. |
-| `device` | string | Emulate a named device such as iPhone 14 or iPad Pro. |
-| `userAgent` | string | Override the browser user agent string. |
-| `cookies` | array | Inject cookies before the page loads. |
-| `blockAds` | boolean | Block ad network requests. Enabled by default for scraping tools. |
-| `blockTrackers` | boolean | Block tracking and analytics scripts. |
-| `goToOptions` | object | Control navigation `timeout` (ms) and `waitUntil` strategy (`load`, `domcontentloaded`, `networkidle0`, `networkidle2`). |
-| `setExtraHTTPHeaders` | object | Add custom request headers as key-value pairs. |
-| `rejectRequestPattern` | array | Block requests matching these URL patterns. |
-| `requestInterceptors` | array | Intercept requests matching a pattern and return a custom response. |
-| `authenticate` | object | Set HTTP `username` and `password` for pages behind basic auth. |
-| `anonymous` | object | Route through a proxy and skip resource types for anonymous browsing. |
-
-Screenshot-specific parameters:
-
-| Parameter | Type | Description |
-|---|---|---|
-| `options.fullPage` | boolean | Capture the full scrollable page. Defaults to `true`. |
-| `options.type` | string | Image format: `png` or `jpeg`. Defaults to `png`. |
-| `options.quality` | number | JPEG quality from 0 to 100. |
-| `options.clip` | object | Capture a specific region with `x`, `y`, `width`, and `height`. |
-| `options.omitBackground` | boolean | Make the background transparent (PNG only). |
-| `manipulate` | object | Post-process the image with `resize`, `rotate`, `flip`, and `flop`. |
-| `responseType` | string | Return the image as a `buffer` (default) or a hosted `url`. |
-
-When using the screenshot tool via MCP, the result is returned as a hosted URL by default. When calling the API directly, `responseType` defaults to `buffer`. Set `responseType: 'url'` to receive a hosted link instead.
-
-PDF-specific parameters:
-
-| Parameter | Type | Description |
-|---|---|---|
-| `options.format` | string | Page size: `A4`, `Letter`, `Legal`, `Tabloid`, `Ledger`, `A0`–`A6`. |
-| `options.landscape` | boolean | Render in landscape orientation. |
-| `options.margin` | object | Set `top`, `bottom`, `left`, and `right` margins. |
-| `options.printBackground` | boolean | Include CSS backgrounds in the output. |
-| `options.displayHeaderFooter` | boolean | Show header and footer on each page. |
-| `options.headerTemplate` | string | HTML template for the page header. |
-| `options.footerTemplate` | string | HTML template for the page footer. |
-| `options.pageRanges` | string | Print specific pages, e.g. `1-5`. |
-| `options.scale` | number | Scale the page content. |
-| `emulateMedia` | string | Render as `screen` or `print` media type. |
-| `responseType` | string | Return the PDF as a `buffer` (default) or a hosted `url`. |
-
-When using the PDF tool via MCP, the result is returned as a hosted URL by default. When calling the API directly, `responseType` defaults to `buffer`. Set `responseType: 'url'` to receive a hosted link instead.
-
-
-## Rate Limits and Fair Use
-
-Each API key has a monthly request limit based on your plan. Long-running pages with heavy JavaScript or large PDFs consume more resources. Use `blockAds` and `blockTrackers` to speed up requests and reduce bandwidth usage on scraping workloads.
-
-The Agenty AI request and response schema is intentionally kept compatible with the most widely used browser automation APIs including [Browserless](https://www.browserless.io/), [Firecrawl](https://www.firecrawl.dev/), Cloudflare Browser Rendering, and similar services. If you are already using one of these providers, you can switch to Agenty AI by updating your base URL and API key without rewriting your existing requests.
-
-| Provider | Migration|
+| Provider | Migration |
 |---|---|
-| Browserless | Change base URL and API key. All parameters are compatible. |
-| Firecrawl | Change base URL and API key. Scrape, markdown, and crawl endpoints map directly. |
+| Browserless | Change base URL and API key. Parameters are compatible. |
+| Firecrawl | Change base URL and API key. Scrape, markdown and crawl map directly. |
 | Cloudflare Browser Rendering | Change base URL and auth header. Screenshot and content parameters are compatible. |
-| Puppeteer HTTP APIs | Most goToOptions and page options map 1:1. |
+| Puppeteer HTTP APIs | Most `goToOptions` and page options map one to one. |
+
+## Agent Skills
+
+This repository also ships an [Agent Skill](skills/agenty/SKILL.md) that documents the Agenty REST API (`https://api.agenty.ai/v1/*`) for agents that call HTTP endpoints directly instead of using MCP.
+
+## Resources
+
+- [Agenty website](https://agenty.com/)
+- [Agenty MCP server](https://agenty.com/mcp)
+- [Agenty MCP server documentation](https://agenty.com/docs/mcp-server-web-scraping-automation-with-ai/536)
+- [Products](https://agenty.com/products): [Web scraping](https://agenty.com/products/scraping-agent), [Web crawling](https://agenty.com/products/crawling-agent), [Change detection](https://agenty.com/products/change-detection-agent), [Data marketplace](https://agenty.com/marketplace), [Chrome extension](https://agenty.com/extension)
+- [Solutions](https://agenty.com/solutions)
+- [Pricing](https://agenty.com/pricing)
+- [Documentation](https://agenty.com/docs) and [API reference](https://agenty.com/docs/api)
+- [Integrations](https://agenty.com/integrations)
+- [llms.txt](https://agenty.com/llms.txt)
+- [Scraping Sandbox](https://scrapingsandbox.com/), a free site to practice scraping
+- [Free online tools](https://agenty.com/tools): [Web scraper](https://agenty.com/tools/bulk-web-scraper), [AI web scraper](https://agenty.com/tools/ai-web-scraper), [URL to Markdown](https://agenty.com/tools/bulk-url-to-markdown), [Website screenshot](https://agenty.com/tools/bulk-website-screenshot), [URL to PDF](https://agenty.com/tools/bulk-url-to-pdf), [URL to HTML](https://agenty.com/tools/bulk-url-to-html), [Link extractor](https://agenty.com/tools/bulk-link-extractor), [Sitemap crawler](https://agenty.com/tools/sitemap-crawler), [Email scraper](https://agenty.com/tools/email-scraper), [Redirect checker](https://agenty.com/tools/bulk-redirect-checker)
+- [Model Context Protocol](https://modelcontextprotocol.io)
+- [Report an issue](https://github.com/Agenty/agenty-mcp/issues)
+
+mcp-name: com.agenty/agenty
+
+## License
+
+[MIT](LICENSE)

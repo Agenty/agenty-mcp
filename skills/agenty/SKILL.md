@@ -1,10 +1,17 @@
+---
+name: agenty
+description: Scrape web pages, crawl websites, convert pages to Markdown, take screenshots, generate PDFs, find emails, trace redirects and read sitemaps with the Agenty REST API (https://api.agenty.ai/v1). Use when an agent needs rendered web content or structured data from a URL over HTTP. For MCP clients, connect to https://api.agenty.ai/mcp instead.
+---
+
 # Agenty AI Agent Skills
 
 [Agenty AI](https://agenty.com/) provides a set of browser automation APIs that AI agents can call directly to interact with the web. Each skill maps to a single API endpoint. All requests are POST to `https://api.agenty.ai` with a JSON body.
 
 Base URL: `https://api.agenty.ai`
 
-Authentication: pass your API key as a Bearer token in the Authorization header.
+Authentication: pass your API key (Agenty > Settings > API Key) as a Bearer token in the Authorization header.
+
+Using an MCP client such as Claude, Cursor or VS Code? Connect to the hosted MCP server at `https://api.agenty.ai/mcp` with OAuth instead. No API key is needed. See the [README](../../README.md).
 
 ```
 Authorization: Bearer YOUR_API_KEY

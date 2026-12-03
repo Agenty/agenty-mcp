@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.agenty/agenty",
+  "title": "Agenty",
+  "description": "Web scraping, crawling, change detection, Markdown, screenshots and PDFs for AI agents.",
+  "websiteUrl": "https://agenty.com/docs/mcp-server-web-scraping-automation-with-ai/536",
+  "repository": {
+    "url": "https://github.com/Agenty/agenty-mcp",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.agenty.ai/mcp"
+    }
+  ]
+}
