@@ -221,6 +221,10 @@ Add to `~/.gemini/settings.json`:
 
 Then run `/mcp auth agenty`.
 
+### n8n
+
+Install the [Agenty community node](n8n-nodes-agenty) from **Settings > Community Nodes** with the package name `n8n-nodes-agenty`. It covers the page, agent and job tools above, works in normal workflows and as a tool for the n8n AI Agent, and signs in with an [API key](#authentication-with-an-api-key-alternative).
+
 ### Clients without remote MCP support
 
 Use [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) as a local bridge. It handles the OAuth login in your browser (requires Node.js 18 or later):

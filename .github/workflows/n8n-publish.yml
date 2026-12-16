@@ -1,0 +1,37 @@
+name: Publish n8n node
+
+# Push a tag like n8n-v0.1.0 to publish n8n-nodes-agenty to npm with provenance.
+on:
+  push:
+    tags: ['n8n-v*.*.*']
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: n8n-nodes-agenty
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          cache: npm
+          cache-dependency-path: n8n-nodes-agenty/package-lock.json
+      - run: npm install -g npm@latest
+      - run: npm ci
+      - name: Check tag matches package version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          test "n8n-v$VERSION" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME does not match version $VERSION"; exit 1; }
+      - run: npm run lint
+      - run: npm run build
+      - run: npm publish --provenance --access public
+        env:
+          RELEASE_MODE: "true"
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
