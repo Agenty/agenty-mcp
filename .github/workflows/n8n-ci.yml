@@ -2,10 +2,10 @@ name: n8n node CI
 
 on:
   pull_request:
-    paths: ['n8n-nodes-agenty/**']
+    paths: ['n8n-nodes-agenty/**', '.github/workflows/n8n-ci.yml']
   push:
     branches: [main]
-    paths: ['n8n-nodes-agenty/**']
+    paths: ['n8n-nodes-agenty/**', '.github/workflows/n8n-ci.yml']
 
 jobs:
   build:
