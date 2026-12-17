@@ -1,0 +1,18 @@
+{
+  "name": "zapier-agenty",
+  "version": "1.1.0",
+  "description": "Agenty integration for Zapier: scrape pages, extract data with AI, take screenshots and PDFs, and run Agenty scraping agents. https://agenty.com/mcp",
+  "homepage": "https://agenty.com/mcp",
+  "license": "MIT",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "zapier-platform-core": "19.4.0"
+  },
+  "devDependencies": {
+    "zapier-platform-cli": "19.4.0"
+  }
+}

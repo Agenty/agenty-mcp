@@ -100,9 +100,9 @@ Add one Agenty tool per job the agent should be able to do, such as one for read
 
 Example prompts for a chat-triggered agent:
 
-- `Summarize the pricing on https://scrapingsandbox.com/pricing`
-- `Find the contact emails on https://scrapingsandbox.com/contact and https://scrapingsandbox.com/team`
-- `List the product names and prices on https://scrapingsandbox.com/products`
+- `Summarize what https://scrapingsandbox.com is about`
+- `Find the email addresses on https://scrapingsandbox.com`
+- `List the product names and prices on https://scrapingsandbox.com`
 
 ## Use the Agenty MCP server in n8n
 
@@ -123,7 +123,7 @@ Page operations use Agenty credits: 1 credit for a plain fetch, 5 for a browser 
 A simple monitoring workflow:
 
 1. **Schedule Trigger** runs every morning.
-2. **Agenty** with **Page > Extract Data With AI** on `https://scrapingsandbox.com/products`, prompt `product name, price and stock status`.
+2. **Agenty** with **Page > Extract Data With AI** on `https://scrapingsandbox.com`, prompt `product name and price`.
 3. **Google Sheets** appends the rows.
 
 To run a larger scrape, use **Job > Start** with an agent you built in Agenty, wait for it to finish, then use **Job > Get Result** with **Return All** turned on.

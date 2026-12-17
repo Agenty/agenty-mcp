@@ -225,6 +225,10 @@ Then run `/mcp auth agenty`.
 
 Install the [Agenty community node](n8n-nodes-agenty) from **Settings > Community Nodes** with the package name `n8n-nodes-agenty`. It covers the page, agent and job tools above, works in normal workflows and as a tool for the n8n AI Agent, and signs in with an [API key](#authentication-with-an-api-key-alternative).
 
+### Zapier
+
+Use the [Agenty integration for Zapier](https://zapier.com/apps/agenty/integrations) to scrape pages, extract data with AI and run agents from any Zap. Zapier also exposes these actions to AI agents through Zapier MCP. The source is in [zapier-agenty](zapier-agenty).
+
 ### Clients without remote MCP support
 
 Use [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) as a local bridge. It handles the OAuth login in your browser (requires Node.js 18 or later):
