@@ -1,12 +1,13 @@
 # n8n-nodes-agenty
 
-The Agenty community node for [n8n](https://n8n.io). Use it to scrape web pages, extract data with AI, take screenshots, generate PDFs and run your [Agenty](https://agenty.com) scraping agents from an n8n workflow.
+The Agenty community node for [n8n](https://n8n.io). Use it to scrape web pages, extract data with AI, monitor websites for price, tender and policy changes, take screenshots, generate PDFs and run your [Agenty](https://agenty.com) scraping agents from an n8n workflow.
 
 The node can also be used as a tool by the n8n AI Agent. If you work in an AI client like Claude, Cursor or ChatGPT instead of n8n, use the [Agenty MCP server](https://agenty.com/mcp).
 
 - [Installation](#installation)
 - [Credentials](#credentials)
 - [Operations](#operations)
+- [Website monitoring and alerts](#website-monitoring-and-alerts)
 - [Extract data with AI](#extract-data-with-ai)
 - [Use with the n8n AI Agent](#use-with-the-n8n-ai-agent)
 - [Use the Agenty MCP server in n8n](#use-the-agenty-mcp-server-in-n8n)
@@ -73,6 +74,32 @@ A job is one run of an agent.
 | Get Many | List jobs, optionally for one agent |
 | Get Result | Get the scraped rows of a job, with paging handled for you |
 | Stop | Stop a running job |
+
+## Website monitoring and alerts
+
+Create a monitor once and Agenty checks the page on a schedule. An AI filter skips noise such as dates, counters and ads, and writes a one-line summary of each meaningful change, like `Price changed from $24.99 to $19.99`. The **Agenty Trigger** node starts your workflow on every change, so you can send it to Slack, email, Google Sheets, a CRM or a ticket.
+
+**Monitor** operations of the Agenty node:
+
+| Operation | Use it for |
+|---|---|
+| Create | Any page or part of a page, with your own alert rule in plain English |
+| Create Price Change Alert | One product page: the old and new price, sales and out of stock |
+| Monitor Competitor Price | A competitor's product page. Run it once per item to watch several competitors |
+| Create Tender Watch | Government and company procurement pages, filtered by your keywords |
+| Create Policy Change Alert | Terms of service, privacy policies and regulation pages, with a plain-English summary of what changed |
+| Get Changes | The alerts a monitor raised, newest first |
+
+**Agenty Trigger** has one event, **Change Detected**. It watches one monitor, or your 25 newest monitors, and outputs the summary, the new content, a screenshot link and the page URL.
+
+Each check costs 5 credits. Monitors check daily by default, or every hour, every 6 hours or weekly. Free plans check once a day.
+
+Example workflows:
+
+- **Price drop to Slack:** Agenty Trigger on a price change alert, then Slack with the summary and screenshot.
+- **Competitor price tracking:** a Google Sheets list of competitor URLs, then Agenty **Monitor Competitor Price** once per row. A second workflow, Agenty Trigger then Google Sheets, keeps the price history.
+- **New tenders to sales:** Agenty Trigger on a tender watch, then HubSpot or Gmail.
+- **Vendor terms changed:** Agenty Trigger on a policy change alert, then an AI Agent to explain the impact, then Jira or Notion.
 
 ## Extract data with AI
 

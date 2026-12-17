@@ -223,7 +223,7 @@ Then run `/mcp auth agenty`.
 
 ### n8n
 
-Install the [Agenty community node](n8n-nodes-agenty) from **Settings > Community Nodes** with the package name `n8n-nodes-agenty`. It covers the page, agent and job tools above, works in normal workflows and as a tool for the n8n AI Agent, and signs in with an [API key](#authentication-with-an-api-key-alternative).
+Install the [Agenty community node](n8n-nodes-agenty) from **Settings > Community Nodes** with the package name `n8n-nodes-agenty`. It covers the page, agent and job tools above plus website monitoring (price, competitor, tender and policy change alerts) with an Agenty Trigger, works in normal workflows and as a tool for the n8n AI Agent, and signs in with an [API key](#authentication-with-an-api-key-alternative).
 
 ### Zapier
 

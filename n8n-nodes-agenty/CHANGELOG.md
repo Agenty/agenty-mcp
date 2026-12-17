@@ -1,9 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (unreleased)
 
 ### Added
 
+- **Website monitoring.** A new **Monitor** resource creates website monitors with an AI alert rule (**Create**), plus four ready-made ones: **Create Price Change Alert**, **Monitor Competitor Price**, **Create Tender Watch** and **Create Policy Change Alert**. **Get Changes** lists a monitor's alerts.
+- **Agenty Trigger node** with a **Change Detected** event: starts a workflow on every meaningful change, with the AI summary, the new content and a screenshot.
 - **AI docs in the README.** How Extract Data With AI works and what it costs, how to use the node as a tool for the n8n AI Agent, and how to connect the Agenty MCP server with the MCP Client Tool.
 
 ### Fixed

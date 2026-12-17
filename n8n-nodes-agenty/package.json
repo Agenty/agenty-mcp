@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-agenty",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "n8n node for Agenty: scrape web pages in a real browser, convert them to Markdown, extract data with CSS selectors or AI, take screenshots and PDFs, and run Agenty scraping agents.",
 	"license": "MIT",
 	"homepage": "https://agenty.com/mcp",
@@ -14,7 +14,10 @@
 		"markdown",
 		"screenshot",
 		"browser",
-		"mcp"
+		"mcp",
+		"website-monitoring",
+		"change-detection",
+		"price-monitoring"
 	],
 	"author": {
 		"name": "Agenty",
@@ -48,7 +51,8 @@
 			"dist/credentials/AgentyApi.credentials.js"
 		],
 		"nodes": [
-			"dist/nodes/Agenty/Agenty.node.js"
+			"dist/nodes/Agenty/Agenty.node.js",
+			"dist/nodes/AgentyTrigger/AgentyTrigger.node.js"
 		]
 	},
 	"devDependencies": {

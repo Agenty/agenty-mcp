@@ -1,6 +1,7 @@
 import { NodeConnectionTypes, type INodeType, type INodeTypeDescription } from 'n8n-workflow';
 import { agentDescription } from './resources/agent';
 import { jobDescription } from './resources/job';
+import { monitorDescription } from './resources/monitor';
 import { pageDescription } from './resources/page';
 
 export class Agenty implements INodeType {
@@ -12,7 +13,7 @@ export class Agenty implements INodeType {
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description:
-			'Scrape web pages in a real browser, convert them to Markdown, extract data and run Agenty scraping agents',
+			'Scrape web pages, extract data with AI, monitor websites for price, tender and policy changes, and run Agenty scraping agents',
 		defaults: {
 			name: 'Agenty',
 		},
@@ -54,12 +55,18 @@ export class Agenty implements INodeType {
 						value: 'job',
 						description: 'Agent runs and their scraped results',
 					},
+					{
+						name: 'Monitor',
+						value: 'monitor',
+						description: 'Website monitors: price, competitor, tender and policy change alerts',
+					},
 				],
 				default: 'page',
 			},
 			...pageDescription,
 			...agentDescription,
 			...jobDescription,
+			...monitorDescription,
 		],
 	};
 }
