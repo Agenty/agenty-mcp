@@ -29,17 +29,21 @@ module.exports = {
         ...browserBody(input),
       });
       const links = Array.isArray(data.result) ? data.result : [];
-      return { url: input.url, count: links.length, links };
+      // `result` is kept for Zaps built on version 1.0.0
+      return { success: data.success !== false, url: input.url, count: links.length, links, result: links };
     },
     sample: {
+      success: true,
       url: 'https://scrapingsandbox.com',
       count: 2,
       links: ['https://scrapingsandbox.com/products/wireless-mouse', 'https://scrapingsandbox.com/products/usb-c-hub'],
+      result: ['https://scrapingsandbox.com/products/wireless-mouse', 'https://scrapingsandbox.com/products/usb-c-hub'],
     },
     outputFields: [
       { key: 'url', label: 'URL' },
       { key: 'count', label: 'Number of Links', type: 'integer' },
       { key: 'links', label: 'Links', list: true },
+      { key: 'result', label: 'Links array', type: 'string', list: true },
     ],
   },
 };

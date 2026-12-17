@@ -11,12 +11,11 @@ module.exports = {
       type: 'password',
       required: true,
       helpText:
-        'Find your API key in [Agenty](https://cloud.agenty.com) under **Settings > API Key**. New to Agenty? Start a free trial at [agenty.com](https://agenty.com).',
+        'Find your API key on the [API Keys](https://cloud.agenty.com/settings/api-keys) page of your Agenty dashboard. New to Agenty? Start a free trial at [agenty.com](https://agenty.com).',
     },
   ],
   test: {
-    url: `${AGENTS_API}/agents`,
-    params: { limit: 1 },
+    url: `${AGENTS_API}/profile`,
   },
-  connectionLabel: 'Agenty API key',
+  connectionLabel: '{{name}} ({{email}})',
 };

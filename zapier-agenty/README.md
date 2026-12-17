@@ -6,7 +6,7 @@ Zapier also makes these actions available to AI agents through Zapier MCP. If yo
 
 ## Connect your account
 
-The integration signs in with an Agenty API key. Find yours in [Agenty](https://cloud.agenty.com) under **Settings > API Key**, then paste it when Zapier asks you to connect Agenty.
+The integration signs in with an Agenty API key. Find yours on the [API Keys](https://cloud.agenty.com/settings/api-keys) page of your Agenty dashboard, then paste it when Zapier asks you to connect Agenty.
 
 ## Triggers
 

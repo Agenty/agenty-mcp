@@ -46,16 +46,19 @@ module.exports = {
         options,
         ...browserBody(input),
       });
-      return { page_url: input.url, image_url: data.url, format: options.type };
+      // `url` is the screenshot link, as in version 1.0.0
+      return { url: data.url, image_url: data.url, page_url: input.url, format: options.type };
     },
     sample: {
+      url: 'https://r2.agenty.ai/screenshots/scrapingsandbox.com-1765900000000.png',
       page_url: 'https://scrapingsandbox.com',
-      image_url: 'https://files.agenty.ai/screenshots/scrapingsandbox.com-1765900000000.png',
+      image_url: 'https://r2.agenty.ai/screenshots/scrapingsandbox.com-1765900000000.png',
       format: 'png',
     },
     outputFields: [
+      { key: 'url', label: 'Screenshot URL', type: 'string' },
+      { key: 'image_url', label: 'Image URL' },
       { key: 'page_url', label: 'Page URL' },
-      { key: 'image_url', label: 'Screenshot URL' },
       { key: 'format', label: 'Format' },
     ],
   },

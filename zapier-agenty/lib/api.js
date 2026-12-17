@@ -70,6 +70,7 @@ const pagePost = async (z, path, body) => {
 const urlField = {
   key: 'url',
   label: 'URL',
+  type: 'string',
   required: true,
   helpText: 'The full page address, starting with http or https.',
 };

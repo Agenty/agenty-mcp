@@ -46,7 +46,7 @@ module.exports = {
     },
     sample: {
       page_url: 'https://scrapingsandbox.com',
-      pdf_url: 'https://files.agenty.ai/screenshots/scrapingsandbox.com-1765900000000.pdf',
+      pdf_url: 'https://r2.agenty.ai/screenshots/scrapingsandbox.com-1765900000000.pdf',
     },
     outputFields: [
       { key: 'page_url', label: 'Page URL' },

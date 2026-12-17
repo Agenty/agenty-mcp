@@ -29,15 +29,18 @@ module.exports = {
         removeExternalLinks: !(input.removeExternalLinks === false || input.removeExternalLinks === 'false'),
         ...browserBody(input),
       });
-      return { url: input.url, markdown: data.result };
+      // `result` is kept for Zaps built on version 1.0.0
+      return { url: input.url, markdown: data.result, result: data.result };
     },
     sample: {
       url: 'https://scrapingsandbox.com',
       markdown: '# Scraping Sandbox\n\nA practice store for web scraping.\n\n## Products\n\n- [Wireless Mouse](https://scrapingsandbox.com/products/wireless-mouse) - $24.99',
+      result: '# Scraping Sandbox\n\nA practice store for web scraping.',
     },
     outputFields: [
       { key: 'url', label: 'URL' },
       { key: 'markdown', label: 'Markdown' },
+      { key: 'result', label: 'Markdown result', type: 'string' },
     ],
   },
 };
