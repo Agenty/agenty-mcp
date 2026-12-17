@@ -1,13 +1,13 @@
 # Changelog
 
-## 1.2.0 (2026-12-17, pushed, not yet promoted)
+## 1.2.0 (2026-12-17, promoted)
 
 ### Added
 
 - **Website monitoring.** The **Create Website Monitor** action watches a page or part of it on a schedule, with an AI filter and an alert rule in plain English. The **Change Detected** trigger fires on every meaningful change, with the AI summary, the new content and a screenshot.
 - **Four ready-made monitors:** **Create Price Change Alert**, **Monitor Competitor Prices** (up to 10 sites), **Create Tender & RFP Watch** and **Create Policy & Terms Change Alert**.
 
-## 1.1.0 (2026-12-17, pushed, not yet promoted)
+## 1.1.0 (2026-12-17, draft, superseded by 1.2.0)
 
 ### Added
 
