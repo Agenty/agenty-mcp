@@ -5,6 +5,11 @@ const { version: platformVersion } = require('zapier-platform-core');
 const authentication = require('./authentication');
 
 const creates = [
+  require('./creates/create_monitor'),
+  require('./creates/price_change_alert'),
+  require('./creates/competitor_price_monitor'),
+  require('./creates/tender_watch'),
+  require('./creates/policy_change_alert'),
   require('./creates/extract'),
   require('./creates/markdown'),
   require('./creates/scrape'),
@@ -19,7 +24,10 @@ const creates = [
   require('./creates/get_job_result'),
   require('./creates/stop_job'),
 ];
-const triggers = [require('./triggers/job_finished'), require('./triggers/new_agent'), require('./triggers/job_list')];
+const triggers = [
+  require('./triggers/change_detected'),
+  require('./triggers/monitor_list'),
+  require('./triggers/job_finished'), require('./triggers/new_agent'), require('./triggers/job_list')];
 const searches = [require('./searches/find_agent'), require('./searches/find_job')];
 
 const byKey = (list) => Object.fromEntries(list.map((item) => [item.key, item]));
@@ -36,6 +44,8 @@ const addApiKey = (request, z, bundle) => {
 
 /** Turns Agenty error bodies ({message}) into readable Zapier errors. */
 const handleErrors = (response, z) => {
+  // Requests that handle their own status codes
+  if (response.request && response.request.skipThrowForStatus) return response;
   if (response.status === 401 || response.status === 403) {
     throw new z.errors.RefreshAuthError(
       'Agenty rejected the API key. Check it under Settings > API Key in Agenty and reconnect.',

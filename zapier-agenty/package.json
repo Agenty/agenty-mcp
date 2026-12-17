@@ -1,6 +1,6 @@
 {
   "name": "zapier-agenty",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Agenty integration for Zapier: scrape pages, extract data with AI, take screenshots and PDFs, and run Agenty scraping agents. https://agenty.com/mcp",
   "homepage": "https://agenty.com/mcp",
   "license": "MIT",

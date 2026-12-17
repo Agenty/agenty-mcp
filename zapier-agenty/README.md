@@ -8,10 +8,32 @@ Zapier also makes these actions available to AI agents through Zapier MCP. If yo
 
 The integration signs in with an Agenty API key. Find yours on the [API Keys](https://cloud.agenty.com/settings/api-keys) page of your Agenty dashboard, then paste it when Zapier asks you to connect Agenty.
 
+## Website monitoring and alerts
+
+Create a monitor once, then use the **Change Detected** trigger to send each alert wherever you need it: Slack, email, Google Sheets, a CRM or a ticket. An AI filter skips noise such as dates, counters and ads, and writes a one-line summary of every change, like `Price changed from $24.99 to $19.99`.
+
+| Action | Use it for |
+|---|---|
+| Create Website Monitor | Any page or part of a page, with your own alert rule in plain English |
+| Create Price Change Alert | One product page: alerts with the old and new price, sales and out of stock |
+| Monitor Competitor Prices | The same product on up to 10 competitor sites |
+| Create Tender & RFP Watch | Government and company procurement pages, filtered by your keywords |
+| Create Policy & Terms Change Alert | Terms of service, privacy policies and regulation pages, with a plain-English summary of what changed |
+
+Each check costs 5 credits. Monitors check daily by default, or every hour, every 6 hours or weekly. Free plans check once a day.
+
+Example Zaps:
+
+- **Price drop to Slack:** Agenty **Change Detected** on a Price Change Alert, then Slack **Send Channel Message** with the summary and screenshot.
+- **Competitor price history:** Agenty **Change Detected** for all monitors, then Google Sheets **Create Spreadsheet Row**.
+- **New tenders to your sales team:** Agenty **Change Detected** on a Tender & RFP Watch, then HubSpot **Create Deal** or Gmail **Send Email**.
+- **Vendor terms changed:** Agenty **Change Detected** on a Policy & Terms Change Alert, then Jira or Notion to review the change.
+
 ## Triggers
 
 | Trigger | When it fires |
 |---|---|
+| Change Detected | A website monitor finds a meaningful change. Includes the AI summary, the new content and a screenshot. |
 | Job Finished | An agent job completes, fails or is stopped. Filter by agent and status. |
 | New Agent | A new scraping agent is created in your account. |
 
