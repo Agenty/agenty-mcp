@@ -6,7 +6,9 @@
 
 - **AI docs in the README.** How Extract Data With AI works and what it costs, how to use the node as a tool for the n8n AI Agent, and how to connect the Agenty MCP server with the MCP Client Tool.
 
+### Fixed
 
+- **README examples use scrapingsandbox.com pages that exist.** The /products, /pricing, /contact and /team examples returned 404.
 
 ## 0.1.0 (2026-12-16)
 
