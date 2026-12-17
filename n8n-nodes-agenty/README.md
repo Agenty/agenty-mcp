@@ -7,6 +7,9 @@ The node can also be used as a tool by the n8n AI Agent. If you work in an AI cl
 - [Installation](#installation)
 - [Credentials](#credentials)
 - [Operations](#operations)
+- [Extract data with AI](#extract-data-with-ai)
+- [Use with the n8n AI Agent](#use-with-the-n8n-ai-agent)
+- [Use the Agenty MCP server in n8n](#use-the-agenty-mcp-server-in-n8n)
 - [Credits](#credits)
 - [Example](#example)
 - [Resources](#resources)
@@ -71,9 +74,49 @@ A job is one run of an agent.
 | Get Result | Get the scraped rows of a job, with paging handled for you |
 | Stop | Stop a running job |
 
+## Extract data with AI
+
+**Page > Extract Data With AI** reads a page in a real browser and returns structured JSON. You don't need CSS selectors. Give it a prompt, a list of fields, or both:
+
+- **Prompt:** describe what you want in plain language, for example `Extract every product with its name, price and stock status`.
+- **Fields:** list the keys you want back. Each field has a name, a type (string, number or boolean) and an optional description that tells the AI what the field holds. Up to 32 fields.
+
+With fields, the result is one object per matching item on the page, so a product listing returns one item per product. Use a prompt alone when you're not sure of the exact keys, and add fields when the next node needs a fixed shape, such as columns in Google Sheets or a database insert.
+
+Each call costs 10 credits: 5 for the browser render and 5 for the AI extraction. To keep costs down on large jobs, use **Scrape Fields** with CSS selectors (5 credits, or 1 with rendering turned off) once you know the page layout.
+
+**Get Markdown** is the other AI-friendly operation. It returns the main content of a page as clean Markdown, without navigation, scripts or ads, ready to pass to an LLM node for summaries, classification or RAG.
+
+## Use with the n8n AI Agent
+
+The Agenty node can be used as a tool by the n8n **AI Agent** node, so the agent decides when to scrape, which URL to read and what to extract.
+
+1. Add an **AI Agent** node and connect a chat model.
+2. Under **Tools**, add **Agenty** and pick a resource and operation, for example **Page > Get Markdown** or **Page > Extract Data With AI**.
+3. To let the model fill in a parameter, click the sparkle icon next to it (**Let the model define this parameter**). Typical choices are the URL and the prompt.
+4. Give the tool a clear description, for example `Reads a web page and returns its content as Markdown. Use it when the user asks about a specific URL.`
+
+Add one Agenty tool per job the agent should be able to do, such as one for reading pages, one for finding emails and one for starting an agent job. Tools with narrow, well-described jobs are easier for the model to pick correctly.
+
+Example prompts for a chat-triggered agent:
+
+- `Summarize the pricing on https://scrapingsandbox.com/pricing`
+- `Find the contact emails on https://scrapingsandbox.com/contact and https://scrapingsandbox.com/team`
+- `List the product names and prices on https://scrapingsandbox.com/products`
+
+## Use the Agenty MCP server in n8n
+
+The [Agenty MCP server](https://agenty.com/mcp) gives an AI agent every Agenty tool at once, including datasets and ready-made brand location data that this node doesn't cover. To use it from an n8n AI Agent instead of, or next to, this node:
+
+1. Under the AI Agent's **Tools**, add **MCP Client Tool**.
+2. Set the endpoint to `https://api.agenty.ai/mcp` with the HTTP Streamable transport.
+3. Choose **Bearer Auth** and paste your Agenty API key.
+
+Use this node when you want a fixed step in a workflow, and the MCP server when you want the agent to choose from all Agenty tools.
+
 ## Credits
 
-Page operations use Agenty credits: 1 credit for a plain fetch, 5 for a browser render, and 5 more for AI extraction. Agent jobs use credits per page they scrape. See [pricing](https://agenty.com/pricing).
+Page operations use Agenty credits: 1 credit for a plain fetch, 5 for a browser render, and 5 more for AI extraction. Failed requests are not charged. Agent jobs use credits per page they scrape. See [pricing](https://agenty.com/pricing).
 
 ## Example
 
